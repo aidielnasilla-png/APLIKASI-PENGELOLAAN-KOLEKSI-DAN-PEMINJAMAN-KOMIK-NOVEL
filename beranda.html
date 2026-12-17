@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - KoleksiKu</title>
+  <link rel="stylesheet" href="gaya-koleksiku.css">
+</head>
+<!-- class "memuat" menyembunyikan halaman sampai sesi login diperiksa oleh JavaScript -->
+<body class="memuat">
+
+  <header class="topbar">
+    <h2>📚 KoleksiKu</h2>
+    <div class="topbar-user">
+      <span id="namaPengguna"></span>
+      <button class="logout-btn" id="tombolKeluar" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Menu Utama</h3>
+      <button class="menu active" data-page="dashboard">🏠 Dashboard</button>
+      <button class="menu" data-page="koleksi">📖 Koleksi</button>
+      <button class="menu" data-page="genre">🏷️ Genre</button>
+      <button class="menu" data-page="teman">👥 Teman</button>
+      <button class="menu" data-page="peminjaman">🔁 Peminjaman</button>
+      <button class="menu" data-page="laporan">📊 Laporan</button>
+    </aside>
+
+    <main class="content">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section id="dashboard" class="page">
+        <h1>Dashboard</h1>
+        <p>Selamat datang di aplikasi KoleksiKu, pencatat koleksi komik/novel dan peminjaman ke teman.</p>
+
+        <div class="stats stats-5">
+          <div class="stat-card"><span>Total Koleksi</span><h2 id="totalBuku">0</h2></div>
+          <div class="stat-card"><span>Tersedia</span><h2 id="totalTersedia">0</h2></div>
+          <div class="stat-card"><span>Dipinjam</span><h2 id="totalDipinjam">0</h2></div>
+          <div class="stat-card"><span>Jumlah Teman</span><h2 id="totalTeman">0</h2></div>
+          <div class="stat-card"><span>Total Transaksi</span><h2 id="totalTransaksi">0</h2></div>
+        </div>
+
+        <div class="panel">
+          <h3>Buku yang Sedang Dipinjam</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Teman</th><th>Buku</th><th>Tanggal Pinjam</th><th>Lama (hari)</th></tr></thead>
+              <tbody id="tabelDashboardPinjam"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Transaksi Terakhir</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Teman</th><th>Buku</th><th>Tanggal Pinjam</th><th>Status</th></tr></thead>
+              <tbody id="tabelDashboardRiwayat"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= KOLEKSI ================= -->
+      <section id="koleksi" class="page hidden">
+        <h1>Koleksi Buku</h1>
+        <div class="toolbar">
+          <input id="cariBuku" placeholder="Cari judul, penulis, atau genre...">
+          <select id="filterGenreBuku"></select>
+          <select id="filterStatusBuku">
+            <option value="">Semua status</option>
+            <option value="Tersedia">Tersedia</option>
+            <option value="Dipinjam">Dipinjam</option>
+          </select>
+          <button id="tambahBuku">+ Tambah Data</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Judul</th><th>Penulis</th><th>Genre</th><th>Volume</th>
+                <th>Tahun</th><th>Kondisi</th><th>Status</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelBuku"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= GENRE ================= -->
+      <section id="genre" class="page hidden">
+        <h1>Genre / Kategori</h1>
+        <div class="toolbar">
+          <input id="cariGenre" placeholder="Cari genre...">
+          <button id="tambahGenre">+ Tambah Data</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nama Genre</th><th>Jumlah Koleksi</th><th>Aksi</th></tr></thead>
+            <tbody id="tabelGenre"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TEMAN ================= -->
+      <section id="teman" class="page hidden">
+        <h1>Data Teman (Peminjam)</h1>
+        <div class="toolbar">
+          <input id="cariTeman" placeholder="Cari nama atau no. HP teman...">
+          <button id="tambahTeman">+ Tambah Data</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nama</th><th>No. HP</th><th>Pinjaman Aktif</th><th>Aksi</th></tr></thead>
+            <tbody id="tabelTeman"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= PEMINJAMAN ================= -->
+      <section id="peminjaman" class="page hidden">
+        <h1>Peminjaman dan Pengembalian</h1>
+
+        <form id="pinjamForm" class="form-grid" novalidate>
+          <label>Teman
+            <select id="pilihTeman" required></select>
+          </label>
+          <label>Buku (yang tersedia)
+            <select id="pilihBuku" required></select>
+          </label>
+          <label>Tanggal Pinjam
+            <input id="tanggalPinjam" type="date" required>
+          </label>
+          <label class="span-2">Catatan (opsional)
+            <input id="catatanPinjam" maxlength="200" placeholder="Contoh: dikembalikan sebelum akhir bulan">
+          </label>
+          <button type="submit">Catat Peminjaman</button>
+        </form>
+
+        <h3>Riwayat Transaksi</h3>
+        <div class="toolbar">
+          <input id="cariTransaksi" placeholder="Cari nama teman atau judul buku...">
+          <select id="filterStatusTransaksi">
+            <option value="">Semua status</option>
+            <option value="Dipinjam">Dipinjam</option>
+            <option value="Dikembalikan">Dikembalikan</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Teman</th><th>Buku</th><th>Tgl Pinjam</th><th>Tgl Kembali</th>
+                <th>Status</th><th>Catatan</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelPinjam"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= LAPORAN ================= -->
+      <section id="laporan" class="page hidden">
+        <h1>Laporan dan Rekap</h1>
+
+        <div class="form-grid filter-laporan">
+          <label>Genre / Kategori
+            <select id="filterGenreLaporan"></select>
+          </label>
+          <label>Status koleksi
+            <select id="filterStatusLaporan">
+              <option value="">Semua status</option>
+              <option value="Tersedia">Tersedia</option>
+              <option value="Dipinjam">Dipinjam</option>
+            </select>
+          </label>
+          <label>Teman
+            <select id="filterTemanLaporan"></select>
+          </label>
+          <label>Periode pinjam: dari
+            <input id="filterDari" type="date">
+          </label>
+          <label>Periode pinjam: sampai
+            <input id="filterSampai" type="date">
+          </label>
+          <button id="resetLaporan" type="button" class="secondary">Reset Filter</button>
+        </div>
+
+        <div class="stats stats-5">
+          <div class="stat-card"><span>Koleksi (sesuai filter)</span><h2 id="laporanJudul">0</h2></div>
+          <div class="stat-card"><span>Tersedia</span><h2 id="laporanTersedia">0</h2></div>
+          <div class="stat-card"><span>Dipinjam</span><h2 id="laporanDipinjam">0</h2></div>
+          <div class="stat-card"><span>Transaksi (periode)</span><h2 id="laporanTransaksi">0</h2></div>
+          <div class="stat-card"><span>Sudah Kembali</span><h2 id="laporanKembali">0</h2></div>
+        </div>
+
+        <h3>Daftar Koleksi Berdasarkan Genre/Status</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Judul</th><th>Penulis</th><th>Genre</th><th>Volume</th><th>Kondisi</th><th>Status</th></tr>
+            </thead>
+            <tbody id="tabelLaporanKoleksi"></tbody>
+            <tfoot id="footLaporanKoleksi"></tfoot>
+          </table>
+        </div>
+
+        <h3>Daftar Buku yang Sedang Dipinjam</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Buku</th><th>Genre</th><th>Peminjam</th><th>Tanggal Pinjam</th></tr></thead>
+            <tbody id="tabelLaporanDipinjam"></tbody>
+            <tfoot id="footLaporanDipinjam"></tfoot>
+          </table>
+        </div>
+
+        <h3>Rekap Peminjaman per Teman</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Teman</th><th>Jumlah Pinjam</th><th>Masih Dipinjam</th><th>Sudah Dikembalikan</th></tr></thead>
+            <tbody id="tabelRekapTeman"></tbody>
+            <tfoot id="footRekapTeman"></tfoot>
+          </table>
+        </div>
+
+        <h3>Riwayat Peminjaman (per Teman/Periode)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tgl Pinjam</th><th>Teman</th><th>Buku</th><th>Genre</th><th>Status</th><th>Tgl Kembali</th></tr></thead>
+            <tbody id="tabelLaporanRiwayat"></tbody>
+            <tfoot id="footLaporanRiwayat"></tfoot>
+          </table>
+        </div>
+
+        <button id="cetakLaporan">🖨️ Cetak Laporan</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= DIALOG ================= -->
+  <dialog id="dialogGenre">
+    <form id="genreForm" novalidate>
+      <h2 id="judulFormGenre">Tambah Genre</h2>
+      <input id="idGenre" type="hidden">
+      <label>Nama genre
+        <input id="namaGenre" maxlength="50" required>
+      </label>
+      <div class="dialog-actions">
+        <button type="submit">Simpan</button>
+        <button type="button" class="secondary" data-tutup="dialogGenre">Batal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogBuku">
+    <form id="bukuForm" novalidate>
+      <h2 id="judulFormBuku">Tambah Koleksi</h2>
+      <input id="idBuku" type="hidden">
+
+      <label>Judul
+        <input id="judulBuku" maxlength="150" required>
+      </label>
+      <label>Penulis
+        <input id="penulisBuku" maxlength="100" required>
+      </label>
+      <label>Genre
+        <select id="genreBuku" required></select>
+      </label>
+      <label>Volume (opsional)
+        <input id="volumeBuku" maxlength="20" placeholder="Contoh: 1, 2, atau I (kosongkan jika novel tunggal)">
+      </label>
+      <label>Tahun terbit
+        <input id="tahunBuku" type="number" min="1901" required>
+      </label>
+      <label>Kondisi
+        <select id="kondisiBuku" required>
+          <option>Baik</option>
+          <option>Cukup</option>
+          <option>Rusak</option>
+        </select>
+      </label>
+      <p class="hint">Status (Tersedia/Dipinjam) diatur otomatis dari transaksi peminjaman.</p>
+
+      <div class="dialog-actions">
+        <button type="submit">Simpan</button>
+        <button type="button" class="secondary" data-tutup="dialogBuku">Batal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogTeman">
+    <form id="temanForm" novalidate>
+      <h2 id="judulFormTeman">Tambah Teman</h2>
+      <input id="idTeman" type="hidden">
+      <label>Nama teman
+        <input id="namaTeman" maxlength="100" required>
+      </label>
+      <label>No. HP (opsional)
+        <input id="noHpTeman" type="tel" maxlength="20" placeholder="Contoh: 081234567890">
+      </label>
+      <div class="dialog-actions">
+        <button type="submit">Simpan</button>
+        <button type="button" class="secondary" data-tutup="dialogTeman">Batal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogTransaksi">
+    <form id="transaksiForm" novalidate>
+      <h2>Ubah Transaksi</h2>
+      <input id="idTransaksi" type="hidden">
+      <p id="infoTransaksi" class="hint"></p>
+      <label>Tanggal pinjam
+        <input id="tglPinjamEdit" type="date" required>
+      </label>
+      <label id="barisTglKembali">Tanggal kembali
+        <input id="tglKembaliEdit" type="date">
+      </label>
+      <label>Catatan
+        <input id="catatanEdit" maxlength="200">
+      </label>
+      <div class="dialog-actions">
+        <button type="submit">Simpan</button>
+        <button type="button" class="secondary" data-tutup="dialogTransaksi">Batal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toastWadah" class="toast-wadah" popover="manual" aria-live="polite"></div>
+
+  <script src="aplikasi-koleksiku.js"></script>
+</body>
+</html>
